@@ -12,8 +12,9 @@
 #    (at your option) any later version.                                   #
 #                                                                          #
 # ************************************************************************ #
+cmake_minimum_required(VERSION 3.5)
 project(neuroscope CXX)
-cmake_minimum_required(VERSION 2.8.12)
+
 
 set(PROJECT_VERSION_MAJOR "2")
 set(PROJECT_VERSION_MINOR "1")
