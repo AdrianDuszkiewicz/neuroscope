@@ -1,0 +1,3 @@
+[submodule "external/libneurosuite"]
+	path = external/libneurosuite
+	url = https://github.com/AdrianDuszkiewicz/libneurosuite.git

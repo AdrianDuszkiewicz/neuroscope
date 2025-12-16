@@ -18,7 +18,7 @@ project(neuroscope CXX)
 
 set(PROJECT_VERSION_MAJOR "2")
 set(PROJECT_VERSION_MINOR "1")
-set(PROJECT_VERSION_PATCH "0")
+set(PROJECT_VERSION_PATCH "1")
 set(PROJECT_VERSION
     "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}"
 )
@@ -42,6 +42,8 @@ if(APPLE)
            OFF)
 endif(APPLE)
 
+option(BUILD_PACKAGING "Build Debian/RPM packages" OFF)
+
 ################################################################################
 # CMake build environment
 ################################################################################
@@ -49,6 +51,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 # Include our own module dir, so we can use package configs for cmake v3.0.0
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/external/libneurosuite/cmake/modules")
 
 if (MSVC)
     # Qt disables the native wchar_t type, do it too to avoid linking issues
@@ -80,7 +83,7 @@ endif()
 ################################################################################
 # Neurosuite library config
 ################################################################################
-find_package(neurosuite 2.0.0 REQUIRED)
+add_subdirectory(external/libneurosuite)
 
 ################################################################################
 # Blackrock Cerebus SDK config
@@ -136,53 +139,66 @@ add_subdirectory(src)
 add_subdirectory(doc)
 
 ################################################################################
-# CPack configuration
 ################################################################################
-include(PackNeurosuite)
-# Init CPack variables
-neurosuite_cpack_init(${PROJECT_NAME}
-                      ${PROJECT_VERSION}
-                      "Florian Franzen <FlorianFranzen@gmail.com"
-                      "Viewer for neurophysiological and behavioral data"
-                       "${CMAKE_CURRENT_SOURCE_DIR}/cpack/description")
-
-# Use NSIS on Windows
-neurosuite_cpack_nsis("neuroscope"
-                      "Neuroscope"
-                      "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")
-
-# Use DMG if bundled to .app
-if(APPBUNDLE)
-    neurosuite_cpack_dmg()
+# CPack configuration (optional for development)
+################################################################################
+if(BUILD_PACKAGING)
+    include(PackNeurosuite)  # not OPTIONAL; if packaging is on, we require it
 endif()
 
-# Use deb and rpm on linux
-set(COMMON_DEPENDECIES "libneurosuite (>= 2.0.0)")
-if(WITH_CEREBUS)
-    set(COMMON_DEPENDECIES "${COMMON_DEPENDECIES}, libcbsdk")
-endif()
-if(WITH_QT4)
-    neurosuite_cpack_ubuntu(
-        "${COMMON_DEPENDECIES}, libqtgui4, libqt4-xml, libqt4-webkit4"
-        "${CMAKE_CURRENT_SOURCE_DIR}/cpack"
-    )
-    neurosuite_cpack_suse(
-        "${COMMON_DEPENDECIES}, libqt4, libqt4-x11, libQtWebKit4"
-        "${CMAKE_CURRENT_SOURCE_DIR}/cpack"
-    )
-    neurosuite_cpack_fedora(
-        "${COMMON_DEPENDECIES}, qt, qt-mobility, qtwebkit, qt-x11"
-        "${CMAKE_CURRENT_SOURCE_DIR}/cpack"
-    )
-    neurosuite_cpack_scientific(
-        "${COMMON_DEPENDECIES}, libQtCore, libQtGui, libQtNetwork, libQtWebKit"
-        OFF
-    )
-else()
-    neurosuite_cpack_ubuntu(
-        "${COMMON_DEPENDECIES}, libqt5widgets5, libqt5printsupport5, libqt5concurrent5, libqt5xml5, libqt5webkit5, libqt5sensors5, libqt5location5"
-        "${CMAKE_CURRENT_SOURCE_DIR}/cpack"
-    )
+if(BUILD_PACKAGING AND COMMAND neurosuite_cpack_init)
+    # Init CPack variables
+    neurosuite_cpack_init(${PROJECT_NAME}
+            ${PROJECT_VERSION}
+            "Florian Franzen <FlorianFranzen@gmail.com>"
+            "Viewer for neurophysiological and behavioral data"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cpack/description")
+
+            # Let Debian auto-detect shared library dependencies
+            set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+
+    # Use NSIS on Windows
+    neurosuite_cpack_nsis("neuroscope"
+            "Neuroscope"
+            "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt")
+
+    # Use DMG if bundled to .app
+    if(APPBUNDLE)
+        neurosuite_cpack_dmg()
+    endif()
+
+    # Use deb and rpm on linux
+    set(COMMON_DEPENDECIES "")
+    if(WITH_CEREBUS)
+        set(COMMON_DEPENDECIES "${COMMON_DEPENDECIES}, libcbsdk")
+    endif()
+
+    if(WITH_QT4)
+        neurosuite_cpack_ubuntu(
+                "${COMMON_DEPENDECIES}, libqtgui4, libqt4-xml, libqt4-webkit4"
+                "${CMAKE_CURRENT_SOURCE_DIR}/cpack"
+        )
+        neurosuite_cpack_suse(
+                "${COMMON_DEPENDECIES}, libqt4, libqt4-x11, libQtWebKit4"
+                "${CMAKE_CURRENT_SOURCE_DIR}/cpack"
+        )
+        neurosuite_cpack_fedora(
+                "${COMMON_DEPENDECIES}, qt, qt-mobility, qtwebkit, qt-x11"
+                "${CMAKE_CURRENT_SOURCE_DIR}/cpack"
+        )
+        neurosuite_cpack_scientific(
+                "${COMMON_DEPENDECIES}, libQtCore, libQtGui, libQtNetwork, libQtWebKit"
+                OFF
+        )
+    else()
+
+        string(REPLACE ";" ", " DEB_DEPENDS "${DEB_DEPENDS}")
+        neurosuite_cpack_ubuntu(
+                "${DEB_DEPENDS}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/cpack"
+        )
+    endif()
 endif()
 
 include(CPack)
+
