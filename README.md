@@ -8,4 +8,4 @@ NeuroScope is an advanced viewer for electrophysiological and behavioral data (w
 
 Developed by Lynn Hazan (main developer), Montel Laurent (qt3 to qt4/5 porting), David Faure (qt3 to qt4/5 porting), Michaël Zugaro (plugins, maintenance) and Florian Franzen (blackrock support, maintenance), distributed under the GNU Public License v2. 
 
-Updated to work on 
+ Ported to Ubuntu 22.04.4 LTS by Adrian Duszkiewicz. 
