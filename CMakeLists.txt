@@ -2,6 +2,8 @@
 #                        CMakeLists.txt  -  description                    #
 #                             -------------------                          #
 #    copyright            : (C) 2015 by Florian Franzen                    #
+#                                                                          #
+#        Bugs fixed by Adrian Duszkiewicz for 2025 Ubuntu releases         #
 # ************************************************************************ #
 
 # ************************************************************************ #
